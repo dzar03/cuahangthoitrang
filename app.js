@@ -5,10 +5,12 @@ var logger = require('morgan');
 var cookieParser = require('cookie-parser');
 var session = require('express-session');
 var bodyParser = require('body-parser');
-var mongoose = require('mongoose');
+var mongoose = require('mongoose'); // <--- Khai báo lần 1 (Dùng var cho đồng bộ code cũ)
 var passport = require('passport');
 var LocalStrategy = require('passport-local').Strategy;
 var bcrypt = require('bcryptjs');
+var expressValidator = require('express-validator');
+var flash = require('connect-flash');
 
 var index = require('./routes/index');
 var users = require('./routes/users');
@@ -17,39 +19,30 @@ var cate = require('./routes/cate');
 var product = require('./routes/product');
 var cart = require('./routes/cart');
 
-var salt = bcrypt.genSaltSync(10);
-var hash = bcrypt.hashSync("B4c0/\/", salt);
-
-var expressValidator = require('express-validator');
-var flash = require('connect-flash');
 var app = express();
 
-//var upload = multer({ dest: '/public/uploads/' })
-// view engine setup
-app.set('views', path.join(__dirname, 'views'));
-app.set('view engine', 'ejs');
-
-const mongoose = require('mongoose');
-
-// Dòng này sẽ lấy link từ Vercel Settings, nếu không có sẽ dùng localhost
+// --- PHẦN KẾT NỐI DATABASE (Đã sửa lỗi trùng lặp) ---
+// Không dùng "const mongoose" ở đây nữa vì đã có "var mongoose" ở trên đầu
 const dbUrl = process.env.MONGODB_URI || "mongodb://localhost:27017/webbanhang";
 
 mongoose.connect(dbUrl, { 
     useNewUrlParser: true, 
-    useUnifiedTopology: true 
+    useUnifiedTopology: true,
+    serverSelectionTimeoutMS: 5000 // Tự ngắt sau 5s nếu ko kết nối được để tránh treo web
 })
-.then(() => console.log("Kết nối MongoDB Atlas thành công!"))
-.catch(err => console.error("Lỗi kết nối DB:", err));
+.then(() => console.log("=> Kết nối MongoDB Atlas thành công!"))
+.catch(err => console.error("=> Lỗi kết nối DB:", err));
+// ---------------------------------------------------
 
-// uncomment after placing your favicon in /public
-//app.use(favicon(path.join(__dirname, 'public', 'favicon.ico')));
+// view engine setup
+app.set('views', path.join(__dirname, 'views'));
+app.set('view engine', 'ejs');
+
 app.use(logger('dev'));
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
-//app.use(session({ secret: 'chauminhthien', resave: true, saveUninitialized: true }))
-
 
 app.use(expressValidator({
   errorFormatter: function(param, msg, value) {
@@ -73,7 +66,6 @@ app.use(session({
   resave: true,
   key: 'user',
   saveUninitialized: true
-
 }));
 
 app.use(passport.initialize());
@@ -81,15 +73,11 @@ app.use(passport.session());
 
 app.use(flash());
 app.use(function(req, res, next){
-	res.locals.success_msg = req.flash('success_msg');
-	res.locals.error_msg = req.flash('error_msg');
-	res.locals.error = req.flash('error');
-	next();
+  res.locals.success_msg = req.flash('success_msg');
+  res.locals.error_msg = req.flash('error_msg');
+  res.locals.error = req.flash('error');
+  next();
 });
-
-
-
-
 
 app.use('/', index);
 app.use('/users', users);
@@ -107,11 +95,8 @@ app.use(function(req, res, next) {
 
 // error handler
 app.use(function(err, req, res, next) {
-  // set locals, only providing error in development
   res.locals.message = err.message;
   res.locals.error = req.app.get('env') === 'development' ? err : {};
-
-  // render the error page
   res.status(err.status || 500);
   res.render('error');
 });
