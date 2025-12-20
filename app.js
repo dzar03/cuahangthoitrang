@@ -1,19 +1,22 @@
-var app = express();
+// 1. Khai báo các thư viện (PHẢI LUÔN Ở TRÊN CÙNG)
 var express = require('express');
 var path = require('path');
 var favicon = require('serve-favicon');
-app.use(favicon(path.join(__dirname, 'public', 'favicon.ico')));
 var logger = require('morgan');
 var cookieParser = require('cookie-parser');
 var session = require('express-session');
 var bodyParser = require('body-parser');
-var mongoose = require('mongoose'); // <--- Khai báo lần 1 (Dùng var cho đồng bộ code cũ)
+var mongoose = require('mongoose'); 
 var passport = require('passport');
 var LocalStrategy = require('passport-local').Strategy;
 var bcrypt = require('bcryptjs');
 var expressValidator = require('express-validator');
 var flash = require('connect-flash');
 
+// 2. Khởi tạo ứng dụng App (PHẢI TRƯỚC KHI SỬ DỤNG app.use)
+var app = express();
+
+// 3. Khai báo các Routes
 var index = require('./routes/index');
 var users = require('./routes/users');
 var admin = require('./routes/admin');
@@ -21,8 +24,11 @@ var cate = require('./routes/cate');
 var product = require('./routes/product');
 var cart = require('./routes/cart');
 
-// --- PHẦN KẾT NỐI DATABASE (Đã sửa lỗi trùng lặp) ---
-// Không dùng "const mongoose" ở đây nữa vì đã có "var mongoose" ở trên đầu
+// 4. Cấu hình view engine
+app.set('views', path.join(__dirname, 'views'));
+app.set('view engine', 'ejs');
+
+// 5. Kết nối Database (Đã dọn dẹp đoạn trùng lặp)
 const dbUrl = process.env.MONGODB_URI;
 
 if (!dbUrl) {
@@ -36,18 +42,14 @@ if (!dbUrl) {
     .then(() => console.log("=> Kết nối MongoDB Atlas thành công!"))
     .catch(err => console.error("=> Lỗi kết nối DB:", err));
 }
-mongoose.connect(dbUrl, { 
-    useNewUrlParser: true, 
-    useUnifiedTopology: true,
-    serverSelectionTimeoutMS: 5000 // Tự ngắt sau 5s nếu ko kết nối được để tránh treo web
-})
-.then(() => console.log("=> Kết nối MongoDB Atlas thành công!"))
-.catch(err => console.error("=> Lỗi kết nối DB:", err));
-// ---------------------------------------------------
 
-// view engine setup
-app.set('views', path.join(__dirname, 'views'));
-app.set('view engine', 'ejs');
+// 6. Các Middleware cấu hình hệ thống
+// Chỉ sử dụng favicon nếu file tồn tại để tránh lỗi 404/500
+try {
+    app.use(favicon(path.join(__dirname, 'public', 'favicon.ico')));
+} catch (e) {
+    console.log("Favicon không tìm thấy, bỏ qua...");
+}
 
 app.use(logger('dev'));
 app.use(bodyParser.json());
@@ -90,6 +92,7 @@ app.use(function(req, res, next){
   next();
 });
 
+// 7. Định nghĩa các đường dẫn (Routes)
 app.use('/', index);
 app.use('/users', users);
 app.use('/admin', admin);
@@ -97,14 +100,14 @@ app.use('/admin/cate', cate);
 app.use('/admin/product', product);
 app.use('/admin/cart', cart);
 
-// catch 404 and forward to error handler
+// 8. Xử lý lỗi 404
 app.use(function(req, res, next) {
   var err = new Error('Not Found');
   err.status = 404;
   next(err);
 });
 
-// error handler
+// 9. Xử lý lỗi hệ thống 500
 app.use(function(err, req, res, next) {
   res.locals.message = err.message;
   res.locals.error = req.app.get('env') === 'development' ? err : {};
@@ -112,4 +115,5 @@ app.use(function(err, req, res, next) {
   res.render('error');
 });
 
+// 10. Xuất app để Vercel sử dụng
 module.exports = app;
