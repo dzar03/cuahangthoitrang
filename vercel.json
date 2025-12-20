@@ -1,17 +1,9 @@
 {
   "version": 2,
   "builds": [
-    {
-      "src": "app.js",
-      "use": "@vercel/node"
-    }
+    { "src": "app.js", "use": "@vercel/node" }
   ],
   "routes": [
-    { "src": "/css/(.*)", "dest": "/public/css/$1" },
-    { "src": "/js/(.*)", "dest": "/public/js/$1" },
-    { "src": "/img/(.*)", "dest": "/public/img/$1" },
-    { "src": "/upload/(.*)", "dest": "/public/upload/$1" },
-    { "src": "/admin/assets/(.*)", "dest": "/public/admin/assets/$1" },
     { "src": "/(.*)", "dest": "app.js" }
   ]
 }
