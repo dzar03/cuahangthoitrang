@@ -1,13 +1,11 @@
 var express = require('express');
 var router = express.Router();
-var Cate = require('../model/Cate.js');
 var User = require('../model/User.js');
 var bcrypt = require('bcryptjs');
 var passport = require('passport');
 var LocalStrategy = require('passport-local').Strategy;
 
 // --- CẤU HÌNH PASSPORT STRATEGY ---
-// Chuyển sang dùng async/await để phù hợp với Mongoose mới
 passport.use(new LocalStrategy({
     usernameField: 'email',
     passwordField: 'password'
@@ -17,7 +15,6 @@ passport.use(new LocalStrategy({
         if (!user) {
             return done(null, false, { message: 'Tài khoản không tồn tại.' });
         }
-
         const isMatch = await bcrypt.compare(password, user.password);
         if (isMatch) {
             return done(null, user);
@@ -50,28 +47,28 @@ router.get('/', checkAdmin, function(req, res) {
 });
 
 // 2. Giao diện Đăng nhập
-router.get('/dang-nhap.html', function(req, res) {
-    // Hiển thị flash message nếu đăng nhập sai
+router.get('/login', function(req, res) {
     res.render('admin/login/index', { 
         errors: req.flash('error'),
-        layout: false // Thường trang login không dùng chung header/footer với admin
+        layout: false 
     });
 });
 
 // 3. Xử lý Đăng nhập
-router.post('/dang-nhap.html',
+router.post('/login',
     passport.authenticate('local', { 
         successRedirect: '/admin',
-        failureRedirect: '/admin/dang-nhap.html',
+        failureRedirect: '/admin/login',
         failureFlash: true 
     })
 );
 
-// 4. Đăng xuất
+// 4. Đăng xuất (ĐÃ SỬA ĐƯỜNG DẪN REDIRECT)
 router.get('/dang-xuat.html', function (req, res, next) {
     req.logout(function(err) {
         if (err) { return next(err); }
-        res.redirect('/admin/dang-nhap.html');
+        // Phải chuyển về /admin/login thay vì /admin/dang-nhap.html
+        res.redirect('/admin/login');
     });
 });
 
@@ -80,12 +77,13 @@ router.post('/getUser', checkAdmin, function (req, res) {
     res.json(req.user);
 });
 
-// --- MIDDLEWARE KIỂM TRA QUYỀN ---
+// --- MIDDLEWARE KIỂM TRA QUYỀN (ĐÃ SỬA ĐƯỜNG DẪN REDIRECT) ---
 function checkAdmin(req, res, next) {
     if (req.isAuthenticated()) {
         return next();
     }
-    res.redirect('/admin/dang-nhap.html');
+    // Nếu chưa đăng nhập, phải đá về /admin/login
+    res.redirect('/admin/login');
 }
 
 module.exports = router;
