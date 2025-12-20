@@ -7,21 +7,11 @@
     }
   ],
   "routes": [
-    {
-      "src": "/stylesheets/(.*)",
-      "dest": "/public/stylesheets/$1"
-    },
-    {
-      "src": "/javascripts/(.*)",
-      "dest": "/public/javascripts/$1"
-    },
-    {
-      "src": "/images/(.*)",
-      "dest": "/public/images/$1"
-    },
-    {
-      "src": "/(.*)",
-      "dest": "app.js"
-    }
+    { "src": "/css/(.*)", "dest": "/public/css/$1" },
+    { "src": "/js/(.*)", "dest": "/public/js/$1" },
+    { "src": "/img/(.*)", "dest": "/public/img/$1" },
+    { "src": "/upload/(.*)", "dest": "/public/upload/$1" },
+    { "src": "/admin/assets/(.*)", "dest": "/public/admin/assets/$1" },
+    { "src": "/(.*)", "dest": "app.js" }
   ]
 }
