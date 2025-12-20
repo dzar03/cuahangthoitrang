@@ -1,6 +1,7 @@
 var express = require('express');
 var path = require('path');
 var favicon = require('serve-favicon');
+app.use(favicon(path.join(__dirname, 'public', 'favicon.ico')));
 var logger = require('morgan');
 var cookieParser = require('cookie-parser');
 var session = require('express-session');
@@ -26,12 +27,12 @@ var app = express();
 const dbUrl = process.env.MONGODB_URI;
 
 if (!dbUrl) {
-    console.error("CRITICAL: MONGODB_URI không tồn tại trong Environment Variables!");
+    console.error("LỖI: Chưa có biến MONGODB_URI trên Vercel Settings!");
 } else {
     mongoose.connect(dbUrl, { 
         useNewUrlParser: true, 
         useUnifiedTopology: true,
-        serverSelectionTimeoutMS: 5000 // Sau 5s không thấy DB là phải ngắt ngay
+        serverSelectionTimeoutMS: 5000 
     })
     .then(() => console.log("=> Kết nối MongoDB Atlas thành công!"))
     .catch(err => console.error("=> Lỗi kết nối DB:", err));
