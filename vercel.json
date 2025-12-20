@@ -1,6 +1,5 @@
 {
   "version": 2,
-  "name": "web-ban-hang",
   "builds": [
     {
       "src": "app.js",
