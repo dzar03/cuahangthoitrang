@@ -1,11 +1,27 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title><%= title %></title>
+    <title>Trang Chủ Bán Hàng</title>
     <link rel='stylesheet' href='/stylesheets/style.css' />
   </head>
   <body>
-    <h1><%= title %></h1>
-    <p>Welcome to <%= title %></p>
+    <h1>Danh mục sản phẩm</h1>
+    <ul>
+      <% cate.forEach(function(item) { %>
+        <li><%= item.name %></li> 
+      <% }); %>
+    </ul>
+
+    <hr>
+
+    <h1>Danh sách sản phẩm</h1>
+    <div class="product-list">
+      <% product.forEach(function(pro) { %>
+        <div class="product-item">
+          <h3><%= pro.name %></h3>
+          <p>Giá: <%= pro.price %> VNĐ</p>
+        </div>
+      <% }); %>
+    </div>
   </body>
 </html>
