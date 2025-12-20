@@ -1,3 +1,4 @@
+var app = express();
 var express = require('express');
 var path = require('path');
 var favicon = require('serve-favicon');
@@ -19,8 +20,6 @@ var admin = require('./routes/admin');
 var cate = require('./routes/cate');
 var product = require('./routes/product');
 var cart = require('./routes/cart');
-
-var app = express();
 
 // --- PHẦN KẾT NỐI DATABASE (Đã sửa lỗi trùng lặp) ---
 // Không dùng "const mongoose" ở đây nữa vì đã có "var mongoose" ở trên đầu
