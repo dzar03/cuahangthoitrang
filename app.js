@@ -23,8 +23,19 @@ var app = express();
 
 // --- PHẦN KẾT NỐI DATABASE (Đã sửa lỗi trùng lặp) ---
 // Không dùng "const mongoose" ở đây nữa vì đã có "var mongoose" ở trên đầu
-const dbUrl = process.env.MONGODB_URI || "mongodb://localhost:27017/webbanhang";
+const dbUrl = process.env.MONGODB_URI;
 
+if (!dbUrl) {
+    console.error("CRITICAL: MONGODB_URI không tồn tại trong Environment Variables!");
+} else {
+    mongoose.connect(dbUrl, { 
+        useNewUrlParser: true, 
+        useUnifiedTopology: true,
+        serverSelectionTimeoutMS: 5000 // Sau 5s không thấy DB là phải ngắt ngay
+    })
+    .then(() => console.log("=> Kết nối MongoDB Atlas thành công!"))
+    .catch(err => console.error("=> Lỗi kết nối DB:", err));
+}
 mongoose.connect(dbUrl, { 
     useNewUrlParser: true, 
     useUnifiedTopology: true,
