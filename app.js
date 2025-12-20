@@ -29,19 +29,12 @@ app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'ejs');
 
 // 5. Kết nối Database (Đã dọn dẹp đoạn trùng lặp)
-const dbUrl = process.env.MONGODB_URI;
 
-if (!dbUrl) {
-    console.error("LỖI: Chưa có biến MONGODB_URI trên Vercel Settings!");
-} else {
-    mongoose.connect(dbUrl, { 
-        useNewUrlParser: true, 
-        useUnifiedTopology: true,
-        serverSelectionTimeoutMS: 5000 
-    })
-    .then(() => console.log("=> Kết nối MongoDB Atlas thành công!"))
-    .catch(err => console.error("=> Lỗi kết nối DB:", err));
-}
+const dbUrl = process.env.MONGODB_URI || "mongodb+srv://dzar03:datpro2003@cluster0.s3y9moz.mongodb.net/shopping";
+
+mongoose.connect(dbUrl)
+  .then(() => console.log("=> Kết nối MongoDB thành công!"))
+  .catch(err => console.error("=> Lỗi kết nối DB:", err));
 
 // 6. Các Middleware cấu hình hệ thống
 // Chỉ sử dụng favicon nếu file tồn tại để tránh lỗi 404/500
