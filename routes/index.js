@@ -14,7 +14,7 @@ var countJson = function(json){
 
 	return count;
 }
-const app = require('../../app');
+const app = require('../app');
 module.exports = (req, res) => app(req, res);
 /* GET home page. */
 router.get('/', function (req, res) {
