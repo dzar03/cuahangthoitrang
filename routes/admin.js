@@ -11,7 +11,7 @@ passport.use(new LocalStrategy({
     passwordField: 'password'
 }, async function(username, password, done) {
     try {
-        const user = await User.findOne({ email: username });
+        const user = await User.findOne({ email: username.toLowerCase() });
         if (!user) {
             return done(null, false, { message: 'Tài khoản không tồn tại.' });
         }
